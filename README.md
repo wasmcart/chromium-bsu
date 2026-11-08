@@ -32,6 +32,13 @@ bash build.sh    # -> build/chromium_bsu.wasm
 bash pack.sh     # -> build/chromium_bsu.wasc  (wasm + data/png + data/wav)
 ```
 
+`pack.sh` needs wasmcart's packer (`WASMCART_PACK=<path to wasmcart-pack.js>`,
+`wasmcart-pack` on `PATH`, or a `wasmcart` checkout beside this repo). The
+cart's version comes from this checkout's git tags: a build at a release tag
+(`v0.1.1`) is `0.1.1`, any other build `<last tag>-dev.g<commit>`;
+`CART_VERSION=0.1.1 bash pack.sh` sets it by hand. A tag's release checks
+that the cart says the tag's version.
+
 Play it with any wasmcart host, for example:
 
 ```sh

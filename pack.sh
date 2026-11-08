@@ -25,33 +25,31 @@ echo "Assets gathered:"
 find "$ASSETS_DIR" -type f | wc -l
 echo " files"
 
-# Pack using wasmcart-pack if available, otherwise manual zip
-if command -v wasmcart-pack &> /dev/null; then
-    wasmcart-pack \
-        --wasm "$WASM" \
-        --assets "$ASSETS_DIR" \
-        --name "Chromium B.S.U." \
-        -o "$HERE/build/chromium_bsu.wasc"
+# The packer: WASMCART_PACK (a wasmcart-pack.js), else wasmcart-pack on PATH,
+# else a wasmcart checkout beside this repo. wasmcart 0.39.0 or later takes the
+# cart's version from this checkout's git tags: at a clean v<semver> tag the
+# tag, anywhere else <last tag>-dev.g<commit>. CART_VERSION sets it by hand.
+# (There used to be a hand-written zip fallback here, which CI took: its
+# manifest had no abi or entry and a version that is not semver.)
+if [ -n "${WASMCART_PACK:-}" ]; then
+    PACK=(node "$WASMCART_PACK")
+elif command -v wasmcart-pack &> /dev/null; then
+    PACK=(wasmcart-pack)
+elif [ -f "$HERE/../wasmcart/bin/wasmcart-pack.js" ]; then
+    PACK=(node "$HERE/../wasmcart/bin/wasmcart-pack.js")
 else
-    # Manual pack: create zip with manifest + wasm + assets
-    PACK_DIR="/tmp/chromium_bsu_pack"
-    rm -rf "$PACK_DIR"
-    mkdir -p "$PACK_DIR/assets"
-    cp "$WASM" "$PACK_DIR/cart.wasm"
-    cp -r "$ASSETS_DIR"/* "$PACK_DIR/assets/"
-    cat > "$PACK_DIR/manifest.json" << 'EOF'
-{
-  "name": "Chromium B.S.U.",
-  "description": "Fast-paced scrolling space shooter",
-  "author": "Mark B. Allan",
-  "version": "0.9.16.1-wasmcart",
-  "gpu_api": 1,
-  "players": 1
-}
-EOF
-    cd "$PACK_DIR"
-    zip -rq "$HERE/build/chromium_bsu.wasc" manifest.json cart.wasm assets/
+    echo "ERROR: no packer. Set WASMCART_PACK to a wasmcart-pack.js, or npm i -g wasmcart" >&2
+    exit 1
 fi
+
+"${PACK[@]}" \
+    --wasm "$WASM" \
+    --assets "$ASSETS_DIR" \
+    --name "Chromium B.S.U." \
+    --description "Fast-paced scrolling space shooter" \
+    --author "Mark B. Allan" \
+    ${CART_VERSION:+--version "$CART_VERSION"} \
+    -o "$HERE/build/chromium_bsu.wasc"
 
 echo "Done!"
 ls -lh "$HERE/build/chromium_bsu.wasc"
