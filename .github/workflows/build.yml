@@ -40,10 +40,11 @@ jobs:
       - name: Show Emscripten version
         run: emcc --version | head -1
 
+      # No chmod here: it changed tracked files (their mode), and the packer
+      # then called the tag build a dev build. The scripts are committed
+      # executable.
       - name: Build
-        run: |
-          chmod +x build.sh pack.sh
-          bash build.sh
+        run: bash build.sh
 
       # wasmcart 0.39.1: the packer versions the cart from this checkout's tags
       # (at the v* tag being built, the tag). From its GitHub tag until it is
