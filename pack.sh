@@ -13,6 +13,9 @@ if [ ! -f "$WASM" ]; then
     exit 1
 fi
 
+# Launcher art (icon, cover, background, logo, title, screenshots) is in
+# art/, made from the game itself by art-src/ (README.md, "Launcher art").
+
 # Gather assets
 rm -rf "$ASSETS_DIR"
 mkdir -p "$ASSETS_DIR/png"
@@ -46,8 +49,11 @@ fi
     --wasm "$WASM" \
     --assets "$ASSETS_DIR" \
     --name "Chromium B.S.U." \
-    --description "Fast-paced scrolling space shooter" \
-    --author "Mark B. Allan" \
+    --title "Chromium B.S.U." \
+    --description "A fast-paced arcade space shooter: fly a fighter over endless metal ground, blast wave after wave of enemy craft, grab power-ups and never let an enemy slip past. A source port of the open-source game to wasmcart." \
+    --author "Mark B. Allan (port: Luis Montes)" \
+    --art "$HERE/art" \
+    --controls dpad,a,b,start \
     ${CART_VERSION:+--version "$CART_VERSION"} \
     -o "$HERE/build/chromium_bsu.wasc"
 

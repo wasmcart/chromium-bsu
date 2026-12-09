@@ -80,6 +80,30 @@ wasmcart ones in step with upstream using that repo's
 `pack.sh` stages assets into `build/assets/` (gitignored) rather than `/tmp`,
 which wipes on reboot.
 
+## Launcher art
+
+The cart carries its own icon, cover, background, logo, title screen and
+labelled screenshots (`art/`, packed by `pack.sh` with `--art`), all made
+from the game itself:
+
+- `art-src/capture.mjs` plays the packed cart on a pad schedule
+  (`art-src/schedule-*.json`) with wasmcart's own `CartHost` on software GL
+  (Mesa llvmpipe, no GPU) and writes the frames asked for. Screenshots are at
+  the cart's own 800x600; the cover and background frames are real 720x1080
+  frames, since the cart renders at a host's preferred size.
+- `art-src/logo.mjs` renders the title's own 3D meshes
+  (`src/textGeometryChromium.cpp`, `src/textGeometryBSU.cpp`) straight on,
+  chrome-mapped with `data/png/reflect.png` as the menu maps them.
+- `art-src/make-art.mjs` composes the cover, background and icon from those
+  frames, the logo and the game's textures (`menu_back.png`,
+  `gndMetalBase00.png`, `hero.png`, `heroShields.png`).
+
+```sh
+node art-src/capture.mjs <cart.wasc> build/art-work/final art-src/schedule-play.json 100 1020 1200 1740 2010
+WIDTH=720 HEIGHT=1080 node art-src/capture.mjs <cart.wasc> build/art-work/pc art-src/schedule-cover.json 1200 1320
+node art-src/make-art.mjs build/art-work/pc
+```
+
 ## Building the original (non-wasmcart)
 
 The upstream autotools build is untouched and still works. See `README`,

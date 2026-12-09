@@ -1,0 +1,13 @@
+{
+  "icon": "icon.png",
+  "cover": "cover.jpg",
+  "background": "background.jpg",
+  "logo": "logo.png",
+  "title": "title.png",
+  "screenshots": [
+    { "path": "screenshot-1.png", "label": "Firing a stream of shots into a formation of enemy fighters" },
+    { "path": "screenshot-2.png", "label": "Weaving between enemy volleys over the metal ground" },
+    { "path": "screenshot-3.png", "label": "Enemy craft bursting apart under fire, a shield power-up drifting above" },
+    { "path": "screenshot-4.png", "label": "The ship's shield flaring as enemy fire strikes it" }
+  ]
+}
